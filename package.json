@@ -1,0 +1,31 @@
+{
+  "name": "hyperframes-ai-assets",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI, MCP server, and Agent Skill that scans HTML video compositions (HyperFrames / Remotion), caches deterministic prompt hashes, and generates consistent AI visual assets via OpenAI-compatible Images APIs.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "hyperframes-ai-assets": "./bin/hyperframes-ai-assets.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "hyperframes",
+    "ai-video",
+    "html-to-video",
+    "remotion",
+    "openai-images",
+    "mcp",
+    "claude-code",
+    "ainestra"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/hyperframes-ai-assets.git"
+  },
+  "homepage": "https://github.com/AthrunChen/hyperframes-ai-assets#readme"
+}

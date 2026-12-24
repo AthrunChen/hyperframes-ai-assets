@@ -1,0 +1,106 @@
+# HyperFrames AI Assets
+
+Zero-dependency CLI, lockfile cache, MCP server, and Agent Skill that scans HTML video compositions ([HyperFrames](https://github.com/heygen-com/hyperframes) / Remotion / plain HTML-to-MP4) and generates consistent AI visual assets directly via OpenAI-compatible Images APIs.
+
+> Runs on Node.js 20+ with **zero `npm install`** and defaults to [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets) (`https://api.ainestracloud.com/v1` — unified OpenAI-compatible text + image + multimodal API; see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets)), or any custom `--base-url`.
+
+## Key Features
+
+- **Declarative HTML & Manifest Scanning**: Reads `<img data-ai-prompt="..." data-ai-aspect="16:9">`, `<div data-ai-bg-prompt="..." data-ai-out="...">`, and `assets.manifest.json` with a shared `stylePrefix` to keep visual direction consistent across every scene.
+- **Deterministic Lockfile Cache (`.hyperframes-assets.lock.json`)**: Hashes `prompt + stylePrefix + model + size + quality` via SHA-256 so re-running only regenerates scenes you edited — zero wasted image credits.
+- **Instant Offline `--dry-run` Preview**: Generates crisp placeholder SVGs sized to exact video dimensions (`1536x1024`, `1024x1536`, `1024x1024`) and rewrites HTML links so you can test timing and layout before spending a cent.
+- **Path-Traversal Guard**: Strictly refuses any output path escaping the composition directory.
+- **Built-in MCP Server & Drop-in Agent Skill**: Ready for Claude Code, Codex CLI, and Cursor (`skills/hyperframes-ai-assets/SKILL.md`).
+
+## Quick Start (No npm Registry Required)
+
+```bash
+# 1. Scaffold a 3-scene HyperFrames-compatible demo composition
+npx -y github:AthrunChen/hyperframes-ai-assets scaffold ./my-video
+
+# 2. Preview offline with zero API calls (generates sized SVG placeholders)
+npx -y github:AthrunChen/hyperframes-ai-assets generate ./my-video --dry-run --rewrite-html
+
+# 3. Inspect what needs live generation vs cached reuse
+npx -y github:AthrunChen/hyperframes-ai-assets plan ./my-video
+
+# 4. Generate real images via Ainestra Cloud (or any OpenAI-compatible gateway)
+AINESTRA_API_KEY="<YOUR_API_KEY>" \
+  npx -y github:AthrunChen/hyperframes-ai-assets generate ./my-video
+```
+
+Or clone and run directly with Node.js 20+:
+
+```bash
+git clone https://github.com/AthrunChen/hyperframes-ai-assets.git
+cd hyperframes-ai-assets
+node bin/hyperframes-ai-assets.mjs scaffold ./demo
+node bin/hyperframes-ai-assets.mjs generate ./demo --dry-run --rewrite-html
+```
+
+## Declarative HTML & Manifest Syntax
+
+### Option A: `assets.manifest.json` (Shared Style Lock)
+
+```json
+{
+  "stylePrefix": "Clean editorial motion-graphics frame, subtle studio lighting",
+  "model": "gpt-image-1",
+  "aspect": "16:9",
+  "assets": [
+    {
+      "id": "scene-intro-hero",
+      "out": "assets/scene-intro-hero.png",
+      "prompt": "Glowing glass prism refracting light beams over deep obsidian slate"
+    }
+  ]
+}
+```
+
+### Option B: Inline HTML Attributes
+
+```html
+<img
+  id="scene-intro-hero"
+  src="assets/scene-intro-hero.png"
+  data-ai-prompt="Glowing glass prism refracting light beams over deep obsidian slate"
+  data-ai-aspect="16:9"
+  data-ai-model="gpt-image-1"
+/>
+```
+
+## MCP Server Configuration
+
+Expose `scan_composition_assets`, `plan_asset_generation`, and `generate_composition_assets` to Claude Code, Codex, or Cursor:
+
+```json
+{
+  "mcpServers": {
+    "hyperframes-ai-assets": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/hyperframes-ai-assets", "mcp"]
+    }
+  }
+}
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+All tests run offline against a local mock OpenAI Images HTTP server using Node's built-in `node:test`.
+
+## Related Open-Source Tools
+
+- [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) — Local diagnostic proxy & MCP server inspecting Anthropic/OpenAI prompt cache hit rates and prefix drift
+- [storyboard-asset-kit](https://github.com/AthrunChen/storyboard-asset-kit) — Multimodal storyboard-to-video asset pipeline CLI
+- [ainestra-multimodal-mcp](https://github.com/AthrunChen/ainestra-multimodal-mcp) — MCP server for unified image, video, music, and 3D generation
+- [ainestra-cli](https://github.com/AthrunChen/ainestra-cli) — Terminal CLI for multi-vendor LLM chat and multimodal workflows
+- [ai-model-price-bench](https://github.com/AthrunChen/ai-model-price-bench) — Real-time LLM pricing & latency benchmarking CLI
+- [coding-agent-env-setup](https://github.com/AthrunChen/coding-agent-env-setup) — One-command config doctor for Claude Code, Codex, Cline, and OpenCode
+
+## License
+
+MIT © 2026 AthrunChen
