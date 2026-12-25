@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "hyperframes-ai-assets",
+  "display_name": "HyperFrames AI Assets MCP",
+  "version": "1.1.0",
+  "description": "Scan HTML/HyperFrames video compositions, cache prompt hashes & generate AI visual assets via MCP.",
+  "author": {
+    "name": "AthrunChen",
+    "url": "https://github.com/AthrunChen"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/hyperframes-ai-assets"
+  },
+  "homepage": "https://github.com/AthrunChen/hyperframes-ai-assets",
+  "documentation": "https://docs.ainestracloud.com/",
+  "license": "MIT",
+  "keywords": ["mcp", "hyperframes", "ai-video", "remotion", "image-generation", "ainestra"],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/hyperframes-ai-assets.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/hyperframes-ai-assets.mjs", "mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "${user_config.api_key}",
+        "AINESTRA_BASE_URL": "${user_config.base_url}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "scan_composition_assets", "description": "Scan HyperFrames / HTML video projects for declarative AI visual slots." },
+    { "name": "plan_asset_generation", "description": "Diff prompts against .hyperframes-assets.lock.json to reuse cached assets." },
+    { "name": "generate_composition_assets", "description": "Generate missing visual assets via OpenAI-compatible Images API or offline SVG dry-run." }
+  ],
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Ainestra Cloud API Key (optional for dry-run)",
+      "description": "API key for live image generation (https://ainestracloud.com/).",
+      "sensitive": true,
+      "required": false
+    },
+    "base_url": {
+      "type": "string",
+      "title": "Gateway Base URL",
+      "default": "https://api.ainestracloud.com/v1",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}

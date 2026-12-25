@@ -2,17 +2,28 @@ import readline from 'node:readline';
 import { scanProject } from './scanner.mjs';
 import { buildGenerationPlan, generateProjectAssets } from './generator.mjs';
 
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
+const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
+
 const SERVER_INFO = {
   name: 'hyperframes-ai-assets',
-  version: '1.0.0'
+  version: '1.1.0'
 };
 
 export const MCP_TOOLS = [
   {
     name: 'scan_composition_assets',
     description: 'Scan a HyperFrames / HTML video project directory for assets.manifest.json and data-ai-prompt HTML slots.',
+    annotations: {
+      title: 'Scan HTML Composition AI Assets',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         project_dir: { type: 'string', description: 'Path to the composition directory.' }
       },
@@ -22,8 +33,16 @@ export const MCP_TOOLS = [
   {
     name: 'plan_asset_generation',
     description: 'Compare declarative composition assets against .hyperframes-assets.lock.json to see which scenes need generation vs cache reuse.',
+    annotations: {
+      title: 'Plan AI Asset Generation',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         project_dir: { type: 'string', description: 'Path to the composition directory.' },
         force: { type: 'boolean', description: 'Force regeneration even when lockfile hashes match.' }
@@ -34,8 +53,16 @@ export const MCP_TOOLS = [
   {
     name: 'generate_composition_assets',
     description: 'Generate missing or updated composition visual assets via an OpenAI-compatible Images API (or dry_run SVG previews).',
+    annotations: {
+      title: 'Generate Composition Visual Assets',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         project_dir: { type: 'string', description: 'Path to the composition directory.' },
         dry_run: { type: 'boolean', description: 'Generate offline SVG preview placeholders without calling remote APIs.' },
@@ -54,11 +81,15 @@ export async function handleMcpRequest(msg, deps = {}) {
   if (method === 'notifications/initialized') return null;
 
   if (method === 'initialize') {
+    const requested = params?.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+      ? requested
+      : DEFAULT_PROTOCOL_VERSION;
     return {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: '2024-11-05',
+        protocolVersion,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO
       }

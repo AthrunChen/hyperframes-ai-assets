@@ -69,9 +69,11 @@ node bin/hyperframes-ai-assets.mjs generate ./demo --dry-run --rewrite-html
 />
 ```
 
-## MCP Server Configuration
+## MCP Server Configuration (Official MCP Registry & `.mcpb` Bundle)
 
-Expose `scan_composition_assets`, `plan_asset_generation`, and `generate_composition_assets` to Claude Code, Codex, or Cursor:
+Published on the **Official MCP Registry** as `io.github.AthrunChen/hyperframes-ai-assets` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=hyperframes-ai-assets)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/hyperframes-ai-assets/releases/latest).
+
+Expose `scan_composition_assets`, `plan_asset_generation`, and `generate_composition_assets` (MCP `2025-03-26` with full tool annotations) to Claude Code, Codex, or Cursor:
 
 ```json
 {

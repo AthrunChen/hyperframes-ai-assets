@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AthrunChen/hyperframes-ai-assets",
+  "title": "HyperFrames AI Assets MCP",
+  "description": "Scan HTML/HyperFrames video compositions, cache prompt hashes & generate AI visual assets via MCP.",
+  "websiteUrl": "https://github.com/AthrunChen/hyperframes-ai-assets",
+  "repository": {
+    "url": "https://github.com/AthrunChen/hyperframes-ai-assets",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/AthrunChen/hyperframes-ai-assets/releases/download/v1.1.0/hyperframes-ai-assets.mcpb",
+      "version": "1.1.0",
+      "fileSha256": "401f1e2d13f87117b2e752fe81b5552b8240e8bc17632ea1d9c96f0f2607b941",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AINESTRA_API_KEY",
+          "description": "Optional Ainestra Cloud API key for live generation (dry-run works offline).",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "AINESTRA_BASE_URL",
+          "description": "OpenAI-compatible Images API base URL.",
+          "isRequired": false,
+          "default": "https://api.ainestracloud.com/v1"
+        }
+      ]
+    }
+  ]
+}

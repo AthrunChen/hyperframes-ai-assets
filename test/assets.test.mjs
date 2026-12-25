@@ -138,8 +138,19 @@ test('MCP JSON-RPC handlers scan, plan, and dry-run generate composition assets'
   const dir = makeTempDir();
   try {
     scaffoldComposition(dir);
-    const init = await handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+    const init = await handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
     assert.equal(init.result.serverInfo.name, 'hyperframes-ai-assets');
+    assert.equal(init.result.protocolVersion, '2025-03-26');
+    const list = await handleMcpRequest({ jsonrpc: '2.0', id: 10, method: 'tools/list' });
+    assert.equal(list.result.tools.length, 3);
+    for (const tool of list.result.tools) {
+      assert.ok(tool.annotations && typeof tool.annotations.readOnlyHint === 'boolean');
+      assert.equal(tool.inputSchema.additionalProperties, false);
+    }
+    const srv = JSON.parse(fs.readFileSync(path.resolve('server.json'), 'utf8'));
+    assert.equal(srv.name, 'io.github.AthrunChen/hyperframes-ai-assets');
+    assert.equal(srv.packages[0].registryType, 'mcpb');
+    assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
 
     const scanRes = await handleMcpRequest({
       jsonrpc: '2.0',
