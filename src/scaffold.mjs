@@ -10,7 +10,7 @@ export function scaffoldComposition(targetDir) {
 
   const manifest = {
     stylePrefix: 'Clean editorial motion-graphics frame, subtle studio lighting, ultra-crisp typography-safe negative space',
-    model: 'gpt-image-1',
+    model: 'gpt-image-2.6-sunburst',
     aspect: '16:9',
     quality: 'medium',
     assets: [

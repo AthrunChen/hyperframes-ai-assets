@@ -154,7 +154,7 @@ export async function generateProjectAssets(projectDir, options = {}) {
   const fetchImpl = options.fetchImpl || globalThis.fetch;
 
   if (!dryRun && plan.toGenerate > 0 && !apiKey) {
-    throw new Error('Missing API key: set AINESTRA_API_KEY (or OPENAI_API_KEY), or pass --dry-run for offline preview.');
+    throw new Error('Missing API key: set AINESTRA_API_KEY (get one at https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets) or OPENAI_API_KEY, or pass --dry-run for offline preview.');
   }
 
   const lock = readLockfile(projectDir);

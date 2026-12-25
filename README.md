@@ -45,7 +45,7 @@ node bin/hyperframes-ai-assets.mjs generate ./demo --dry-run --rewrite-html
 ```json
 {
   "stylePrefix": "Clean editorial motion-graphics frame, subtle studio lighting",
-  "model": "gpt-image-1",
+  "model": "gpt-image-2.6-sunburst",
   "aspect": "16:9",
   "assets": [
     {
@@ -65,7 +65,7 @@ node bin/hyperframes-ai-assets.mjs generate ./demo --dry-run --rewrite-html
   src="assets/scene-intro-hero.png"
   data-ai-prompt="Glowing glass prism refracting light beams over deep obsidian slate"
   data-ai-aspect="16:9"
-  data-ai-model="gpt-image-1"
+  data-ai-model="gpt-image-2.6-sunburst"
 />
 ```
 

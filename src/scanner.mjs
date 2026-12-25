@@ -47,11 +47,11 @@ function parseAttributes(attrString) {
 /**
  * Compute deterministic content hash for lockfile caching.
  */
-export function computeAssetHash({ prompt, stylePrefix = '', model = 'gpt-image-1', size = '1536x1024', quality = 'medium' }) {
+export function computeAssetHash({ prompt, stylePrefix = '', model = 'gpt-image-2.6-sunburst', size = '1536x1024', quality = 'medium' }) {
   const payload = JSON.stringify({
     prompt: String(prompt || '').trim(),
     stylePrefix: String(stylePrefix || '').trim(),
-    model: String(model || 'gpt-image-1').trim(),
+    model: String(model || 'gpt-image-2.6-sunburst').trim(),
     size: resolveImageSize(size),
     quality: String(quality || 'medium').trim()
   });
@@ -78,7 +78,7 @@ export function scanHtmlFile(htmlPath, rootDir = path.dirname(htmlPath), default
 
     const rawOut = attrs['data-ai-out'] || attrs.src || `assets/ai-slot-${idx}.png`;
     const safe = resolveSafeAssetPath(rootDir, rawOut);
-    const model = attrs['data-ai-model'] || defaults.model || 'gpt-image-1';
+    const model = attrs['data-ai-model'] || defaults.model || 'gpt-image-2.6-sunburst';
     const size = resolveImageSize(attrs['data-ai-size'] || attrs['data-ai-aspect'] || defaults.size || '16:9');
     const quality = attrs['data-ai-quality'] || defaults.quality || 'medium';
     const stylePrefix = attrs['data-ai-style'] || defaults.stylePrefix || '';
@@ -109,7 +109,7 @@ export function scanHtmlFile(htmlPath, rootDir = path.dirname(htmlPath), default
 export function scanManifestFile(manifestPath, rootDir = path.dirname(manifestPath)) {
   const data = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const stylePrefix = String(data.stylePrefix || data.style_prefix || '').trim();
-  const defaultModel = String(data.model || 'gpt-image-1').trim();
+  const defaultModel = String(data.model || 'gpt-image-2.6-sunburst').trim();
   const defaultSize = resolveImageSize(data.aspect || data.size || '16:9');
   const defaultQuality = String(data.quality || 'medium').trim();
   const items = Array.isArray(data.assets) ? data.assets : Array.isArray(data.scenes) ? data.scenes : [];
