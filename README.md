@@ -1,5 +1,8 @@
 # HyperFrames AI Assets
 
+[![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/hyperframes-ai-assets/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/hyperframes-ai-assets)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=hyperframes-ai-assets)
+
 Zero-dependency CLI, lockfile cache, MCP server, and Agent Skill that scans HTML video compositions ([HyperFrames](https://github.com/heygen-com/hyperframes) / Remotion / plain HTML-to-MP4) and generates consistent AI visual assets directly via OpenAI-compatible Images APIs.
 
 > Runs on Node.js 20+ with **zero `npm install`** and defaults to [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets) (`https://api.ainestracloud.com/v1` — unified OpenAI-compatible text + image + multimodal API; see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets)), or any custom `--base-url`.

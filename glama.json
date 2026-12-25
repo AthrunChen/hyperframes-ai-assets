@@ -1,0 +1,7 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["AthrunChen"],
+  "name": "hyperframes-ai-assets",
+  "homepage": "https://github.com/AthrunChen/hyperframes-ai-assets",
+  "documentation": "https://docs.ainestracloud.com/"
+}
