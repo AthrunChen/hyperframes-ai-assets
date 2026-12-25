@@ -89,6 +89,18 @@ Expose `scan_composition_assets`, `plan_asset_generation`, and `generate_composi
 }
 ```
 
+## Agent Skill Installation (`SKILL.md`)
+
+Install the bundled [Agent Skill](./skills/hyperframes-ai-assets/SKILL.md) in **Claude Code**, **Codex**, or **Cursor**:
+
+```bash
+git clone https://github.com/AthrunChen/hyperframes-ai-assets.git /tmp/hyperframes-ai-assets
+mkdir -p ~/.claude/skills/hyperframes-ai-assets
+cp /tmp/hyperframes-ai-assets/skills/hyperframes-ai-assets/SKILL.md ~/.claude/skills/hyperframes-ai-assets/SKILL.md
+```
+
+For Codex CLI, copy `SKILL.md` into `~/.codex/skills/hyperframes-ai-assets/SKILL.md`; for Cursor, place it under `.cursor/skills/hyperframes-ai-assets/SKILL.md`.
+
 ## Testing
 
 ```bash

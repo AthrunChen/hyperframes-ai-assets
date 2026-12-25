@@ -1,6 +1,7 @@
 ---
 name: hyperframes-ai-assets
 description: Generate and cache deterministic AI visual assets for HyperFrames / HTML video compositions using OpenAI-compatible Images APIs.
+license: MIT
 ---
 
 # HyperFrames AI Assets Skill
