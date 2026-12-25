@@ -101,6 +101,15 @@ cp /tmp/hyperframes-ai-assets/skills/hyperframes-ai-assets/SKILL.md ~/.claude/sk
 
 For Codex CLI, copy `SKILL.md` into `~/.codex/skills/hyperframes-ai-assets/SKILL.md`; for Cursor, place it under `.cursor/skills/hyperframes-ai-assets/SKILL.md`.
 
+
+### Docker (GHCR)
+
+Run the published multi-arch (`linux/amd64`, `linux/arm64`) OCI container image directly:
+
+```bash
+docker run --rm -i -e AINESTRA_API_KEY="sk-your-key" ghcr.io/athrunchen/hyperframes-ai-assets:latest
+```
+
 ## Testing
 
 ```bash
