@@ -1,6 +1,6 @@
 {
   "name": "hyperframes-ai-assets",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero-dependency CLI, MCP server, and Agent Skill that scans HTML video compositions (HyperFrames / Remotion), caches deterministic prompt hashes, and generates consistent AI visual assets via OpenAI-compatible Images APIs.",
   "type": "module",
   "license": "MIT",

@@ -7,7 +7,7 @@ const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 
 const SERVER_INFO = {
   name: 'hyperframes-ai-assets',
-  version: '1.1.0'
+  version: '1.2.0'
 };
 
 export const MCP_TOOLS = [
@@ -67,7 +67,7 @@ export const MCP_TOOLS = [
         project_dir: { type: 'string', description: 'Path to the composition directory.' },
         dry_run: { type: 'boolean', description: 'Generate offline SVG preview placeholders without calling remote APIs.' },
         rewrite_html: { type: 'boolean', description: 'Update HTML img src attributes to match generated output paths.' },
-        base_url: { type: 'string', description: 'Optional OpenAI-compatible base URL (default: https://api.ainestracloud.com/v1).' }
+        max_cost_usd: { type: 'number', minimum: 0.01, maximum: 500, description: 'Optional USD spending cap sent via X-Max-Cost header.' }
       },
       required: ['project_dir']
     }
@@ -128,7 +128,7 @@ export async function handleMcpRequest(msg, deps = {}) {
         const res = await generateProjectAssets(args.project_dir, {
           dryRun: Boolean(args.dry_run),
           rewriteHtml: Boolean(args.rewrite_html),
-          baseUrl: args.base_url,
+          maxCostUsd: args.max_cost_usd,
           fetchImpl: deps.fetchImpl
         });
         return {

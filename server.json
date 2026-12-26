@@ -8,13 +8,13 @@
     "url": "https://github.com/AthrunChen/hyperframes-ai-assets",
     "source": "github"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/AthrunChen/hyperframes-ai-assets/releases/download/v1.1.0/hyperframes-ai-assets.mcpb",
-      "version": "1.1.0",
-      "fileSha256": "401f1e2d13f87117b2e752fe81b5552b8240e8bc17632ea1d9c96f0f2607b941",
+      "identifier": "https://github.com/AthrunChen/hyperframes-ai-assets/releases/download/v1.2.0/hyperframes-ai-assets.mcpb",
+      "version": "1.2.0",
+      "fileSha256": "46e0a21fba9570aa1b94018427f04e9775cfe275bf0095de510eaa94724a5121",
       "transport": {
         "type": "stdio"
       },

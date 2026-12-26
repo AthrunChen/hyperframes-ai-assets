@@ -1,9 +1,80 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scanProject } from './scanner.mjs';
 
 export const LOCKFILE_NAME = '.hyperframes-assets.lock.json';
 export const DEFAULT_BASE_URL = 'https://api.ainestracloud.com/v1';
+export const OFFICIAL_ASSET_HOSTS = new Set(['api.ainestracloud.com', 'cdn.ainestracloud.com']);
+
+function isLoopbackHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
+}
+
+export function validateApiBaseUrl(rawUrl, { allowLoopbackHttp = false } = {}) {
+  const clean = String(rawUrl || DEFAULT_BASE_URL).trim();
+  if (!clean || /\s/.test(clean)) {
+    throw new Error('Invalid base URL: must be a non-empty https:// URL without whitespace.');
+  }
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    throw new Error(`Invalid base URL: malformed URL '${clean}'.`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Invalid base URL: embedded URL credentials are not permitted.');
+  }
+  const loopbackOk = allowLoopbackHttp && parsed.protocol === 'http:' && isLoopbackHost(parsed.hostname);
+  if (parsed.protocol !== 'https:' && !loopbackOk) {
+    throw new Error(`Invalid base URL: only https:// is permitted (got '${parsed.protocol}').`);
+  }
+  return clean.replace(/\/+$/, '');
+}
+
+export function buildAllowedDownloadHosts(validatedBaseUrl) {
+  const hosts = new Set(OFFICIAL_ASSET_HOSTS);
+  try {
+    const parsed = new URL(validatedBaseUrl);
+    if (parsed.hostname) hosts.add(parsed.hostname.toLowerCase());
+  } catch {
+    // ignore
+  }
+  const extra = String(process.env.AINESTRA_ALLOWED_ASSET_HOSTS || '').trim();
+  if (extra) {
+    for (const part of extra.split(',')) {
+      const h = part.trim().replace(/\.+$/, '').toLowerCase();
+      if (h && !/[/:@\s]/.test(h)) hosts.add(h);
+    }
+  }
+  return hosts;
+}
+
+export function validateDownloadUrl(rawUrl, { allowedHosts = OFFICIAL_ASSET_HOSTS, allowLoopbackHttp = false } = {}) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean || /\s/.test(clean)) {
+    throw new Error('Refusing asset download: empty or whitespace URL.');
+  }
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    throw new Error('Refusing asset download: malformed URL.');
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Refusing asset download: embedded URL credentials are not permitted.');
+  }
+  const host = parsed.hostname.replace(/\.+$/, '').toLowerCase();
+  const loopbackOk = allowLoopbackHttp && parsed.protocol === 'http:' && isLoopbackHost(host);
+  if (parsed.protocol !== 'https:' && !loopbackOk) {
+    throw new Error(`Refusing asset download: only https:// is permitted (got '${parsed.protocol}').`);
+  }
+  if (!allowedHosts.has(host)) {
+    throw new Error(`Refusing asset download from disallowed host '${host}'.`);
+  }
+  return parsed.toString();
+}
 
 export function readLockfile(projectDir) {
   const lockPath = path.join(path.resolve(projectDir), LOCKFILE_NAME);
@@ -97,16 +168,36 @@ function renderDryRunSvg(slot) {
 /**
  * Call an OpenAI-compatible POST /images/generations endpoint and return image bytes.
  */
-async function callImagesEndpoint({ baseUrl, apiKey, model, prompt, size, quality, fetchImpl = globalThis.fetch }) {
-  const normalizedBase = String(baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
+async function callImagesEndpoint({
+  baseUrl,
+  apiKey,
+  model,
+  prompt,
+  size,
+  quality,
+  maxCostUsd,
+  allowLoopbackHttp = false,
+  fetchImpl = globalThis.fetch
+}) {
+  const normalizedBase = validateApiBaseUrl(baseUrl, { allowLoopbackHttp });
   const endpoint = `${normalizedBase}/images/generations`;
+  const headers = {
+    'content-type': 'application/json',
+    authorization: `Bearer ${apiKey}`,
+    'idempotency-key': `hf-img-${crypto.randomUUID().slice(0, 12)}`
+  };
+  if (maxCostUsd !== undefined && maxCostUsd !== null) {
+    const n = Number(maxCostUsd);
+    if (!Number.isFinite(n) || n <= 0) {
+      throw new Error('Invalid max_cost_usd: must be a positive number.');
+    }
+    headers['x-max-cost'] = String(n);
+  }
 
   const response = await fetchImpl(endpoint, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${apiKey}`
-    },
+    headers,
+    redirect: 'error',
     body: JSON.stringify({
       model,
       prompt,
@@ -131,8 +222,10 @@ async function callImagesEndpoint({ baseUrl, apiKey, model, prompt, size, qualit
     return Buffer.from(first.b64_json, 'base64');
   }
 
-  if (typeof first.url === 'string' && first.url.startsWith('http')) {
-    const download = await fetchImpl(first.url);
+  if (typeof first.url === 'string' && first.url.trim()) {
+    const allowedHosts = buildAllowedDownloadHosts(normalizedBase);
+    const safeDownloadUrl = validateDownloadUrl(first.url, { allowedHosts, allowLoopbackHttp });
+    const download = await fetchImpl(safeDownloadUrl, { redirect: 'error' });
     if (!download.ok) {
       throw new Error(`Failed to download generated asset URL (HTTP ${download.status})`);
     }
@@ -152,6 +245,7 @@ export async function generateProjectAssets(projectDir, options = {}) {
   const baseUrl = options.baseUrl || process.env.AINESTRA_BASE_URL || process.env.OPENAI_BASE_URL || DEFAULT_BASE_URL;
   const apiKey = options.apiKey || process.env.AINESTRA_API_KEY || process.env.OPENAI_API_KEY || '';
   const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const allowLoopbackHttp = Boolean(options.allowLoopbackHttp);
 
   if (!dryRun && plan.toGenerate > 0 && !apiKey) {
     throw new Error('Missing API key: set AINESTRA_API_KEY (get one at https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets) or OPENAI_API_KEY, or pass --dry-run for offline preview.');
@@ -191,6 +285,8 @@ export async function generateProjectAssets(projectDir, options = {}) {
         prompt: item.fullPrompt,
         size: item.size,
         quality: item.quality,
+        maxCostUsd: options.maxCostUsd,
+        allowLoopbackHttp,
         fetchImpl
       });
       fs.writeFileSync(writtenPath, bytes);

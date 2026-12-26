@@ -5,7 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { resolveSafeAssetPath, scanProject } from '../src/scanner.mjs';
-import { buildGenerationPlan, generateProjectAssets, LOCKFILE_NAME } from '../src/generator.mjs';
+import {
+  buildGenerationPlan,
+  generateProjectAssets,
+  LOCKFILE_NAME,
+  validateApiBaseUrl,
+  validateDownloadUrl
+} from '../src/generator.mjs';
 import { scaffoldComposition } from '../src/scaffold.mjs';
 import { handleMcpRequest } from '../src/mcp.mjs';
 
@@ -99,7 +105,12 @@ test('live generation against mock OpenAI Images API writes assets, caches in lo
        <div id="bg" data-ai-bg-prompt="Minimal dark grid" data-ai-out="assets/bg.png" data-ai-aspect="9:16"></div>`
     );
 
-    const run1 = await generateProjectAssets(dir, { baseUrl, apiKey: 'test-token-123' });
+    const run1 = await generateProjectAssets(dir, {
+      baseUrl,
+      apiKey: 'test-token-123',
+      maxCostUsd: 0.5,
+      allowLoopbackHttp: true
+    });
     assert.equal(run1.generated, 2);
     assert.equal(run1.skipped, 0);
     assert.equal(requests.length, 2);
@@ -114,7 +125,11 @@ test('live generation against mock OpenAI Images API writes assets, caches in lo
     const plan2 = buildGenerationPlan(dir);
     assert.equal(plan2.toGenerate, 0);
     assert.equal(plan2.toSkip, 2);
-    const run2 = await generateProjectAssets(dir, { baseUrl, apiKey: 'test-token-123' });
+    const run2 = await generateProjectAssets(dir, {
+      baseUrl,
+      apiKey: 'test-token-123',
+      allowLoopbackHttp: true
+    });
     assert.equal(run2.generated, 0);
     assert.equal(run2.skipped, 2);
     assert.equal(requests.length, 2);
@@ -147,7 +162,10 @@ test('MCP JSON-RPC handlers scan, plan, and dry-run generate composition assets'
       assert.ok(tool.annotations && typeof tool.annotations.readOnlyHint === 'boolean');
       assert.equal(tool.inputSchema.additionalProperties, false);
     }
+    const genTool = list.result.tools.find((t) => t.name === 'generate_composition_assets');
+    assert.equal('base_url' in genTool.inputSchema.properties, false, 'MCP tool must not allow untrusted base_url overrides');
     const srv = JSON.parse(fs.readFileSync(path.resolve('server.json'), 'utf8'));
+    assert.equal(srv.version, '1.2.0');
     assert.equal(srv.name, 'io.github.AthrunChen/hyperframes-ai-assets');
     assert.equal(srv.packages[0].registryType, 'mcpb');
     assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
@@ -171,5 +189,24 @@ test('MCP JSON-RPC handlers scan, plan, and dry-run generate composition assets'
     assert.equal(parsedGen.generated, 3);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('security allowlists reject non-HTTPS base URLs, credentials, and disallowed download hosts', () => {
+  assert.equal(validateApiBaseUrl('https://api.ainestracloud.com/v1/'), 'https://api.ainestracloud.com/v1');
+  assert.throws(() => validateApiBaseUrl('http://api.ainestracloud.com/v1'), /https:\/\//i);
+  assert.throws(() => validateApiBaseUrl('file:///etc/passwd'), /https:\/\//i);
+  assert.throws(() => validateApiBaseUrl('https://user:pass@api.ainestracloud.com/v1'), /credentials/i);
+
+  assert.equal(validateDownloadUrl('https://cdn.ainestracloud.com/out.png'), 'https://cdn.ainestracloud.com/out.png');
+  assert.equal(validateDownloadUrl('https://api.ainestracloud.com/v1/assets/1.png'), 'https://api.ainestracloud.com/v1/assets/1.png');
+  for (const bad of [
+    'http://127.0.0.1:8188/secret.png',
+    'http://cdn.ainestracloud.com/out.png',
+    'file:///etc/passwd',
+    'https://evil.example.com/out.png',
+    'https://cdn.ainestracloud.com.evil.com/out.png'
+  ]) {
+    assert.throws(() => validateDownloadUrl(bad), /Refusing asset download/i, bad);
   }
 });

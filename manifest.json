@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "hyperframes-ai-assets",
   "display_name": "HyperFrames AI Assets MCP",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Scan HTML/HyperFrames video compositions, cache prompt hashes & generate AI visual assets via MCP.",
   "author": {
     "name": "AthrunChen",

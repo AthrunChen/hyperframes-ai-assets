@@ -14,7 +14,8 @@ Zero-dependency CLI, lockfile cache, MCP server, and Agent Skill that scans HTML
 - **Declarative HTML & Manifest Scanning**: Reads `<img data-ai-prompt="..." data-ai-aspect="16:9">`, `<div data-ai-bg-prompt="..." data-ai-out="...">`, and `assets.manifest.json` with a shared `stylePrefix` to keep visual direction consistent across every scene.
 - **Deterministic Lockfile Cache (`.hyperframes-assets.lock.json`)**: Hashes `prompt + stylePrefix + model + size + quality` via SHA-256 so re-running only regenerates scenes you edited — zero wasted image credits.
 - **Instant Offline `--dry-run` Preview**: Generates crisp placeholder SVGs sized to exact video dimensions (`1536x1024`, `1024x1536`, `1024x1024`) and rewrites HTML links so you can test timing and layout before spending a cent.
-- **Path-Traversal Guard**: Strictly refuses any output path escaping the composition directory.
+- **Path-Traversal & HTTPS SSRF Guard**: Refuses any output path escaping the composition directory, locks MCP base URLs to operator env (`AINESTRA_BASE_URL`, HTTPS-only), and restricts remote image downloads to verified HTTPS hosts with `redirect: "error"`.
+- **Per-Call Budget Cap & Idempotent Writes**: Supports optional `max_cost_usd` (`X-Max-Cost`) and sends deterministic `Idempotency-Key` headers on image generation requests.
 - **Built-in MCP Server & Drop-in Agent Skill**: Ready for Claude Code, Codex CLI, and Cursor (`skills/hyperframes-ai-assets/SKILL.md`).
 
 ## Quick Start (No npm Registry Required)
