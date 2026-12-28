@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "hyperframes-ai-assets": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "AINESTRA_API_KEY",
+        "-v",
+        "${workspaceFolder}:/work",
+        "ghcr.io/athrunchen/hyperframes-ai-assets:latest"
+      ],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "stylePrefix": "Ultra-clean dark editorial SaaS product launch frame, anodized obsidian aluminum, subtle cobalt rim light, crisp geometric depth, zero embedded text",
+  "model": "gpt-image-2.6-sunburst",
+  "aspect": "16:9",
+  "assets": [
+    {
+      "id": "scene-01-hook",
+      "out": "assets/scene-01-hook.png",
+      "prompt": "Minimalist glass prism suspended over dark brushed slate refracting a sharp beam of electric blue light"
+    },
+    {
+      "id": "scene-02-problem",
+      "out": "assets/scene-02-problem.png",
+      "prompt": "Tangled glowing fiber-optic cables dispersing into organized parallel light lanes across a dark studio desk"
+    },
+    {
+      "id": "scene-03-unified-core",
+      "out": "assets/scene-03-unified-core.png",
+      "prompt": "Precision translucent silicon cube glowing warmly at center with four synchronized orbital light rings"
+    },
+    {
+      "id": "scene-04-multimodal",
+      "out": "assets/scene-04-multimodal.png",
+      "prompt": "Four floating frosted glass cards representing photography, cinema film strip, audio waveform, and sculpted 3D mesh"
+    },
+    {
+      "id": "scene-05-speed",
+      "out": "assets/scene-05-speed.png",
+      "prompt": "High-speed aerodynamic light streaks converging cleanly into a single matte-black terminal horizon"
+    },
+    {
+      "id": "scene-06-cta-backdrop",
+      "out": "assets/scene-06-cta-backdrop.png",
+      "prompt": "Calm obsidian radial gradient studio backdrop with generous negative space in the center for launch CTA typography"
+    }
+  ]
+}

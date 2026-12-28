@@ -1,0 +1,37 @@
+{
+  "stylePrefix": "Cinematic 9:16 vertical short-drama film still, 35mm anamorphic lens, moody teal and amber neon rain reflections, consistent lead character in dark trench coat, photorealistic, zero text",
+  "model": "gpt-image-2.6-sunburst",
+  "aspect": "9:16",
+  "assets": [
+    {
+      "id": "shot-01-establishing",
+      "out": "assets/shot-01-establishing.png",
+      "prompt": "Rain-slicked midnight rooftop overlooking a glowing skyline, lone detective silhouette near the ledge"
+    },
+    {
+      "id": "shot-02-closeup-clue",
+      "out": "assets/shot-02-closeup-clue.png",
+      "prompt": "Macro close-up of a weathered brass key resting inside an open leather notebook under warm streetlamp glow"
+    },
+    {
+      "id": "shot-03-corridor",
+      "out": "assets/shot-03-corridor.png",
+      "prompt": "Long moody transit station corridor with flickering overhead tubes and footsteps splashing through shallow rain puddles"
+    },
+    {
+      "id": "shot-04-confrontation",
+      "out": "assets/shot-04-confrontation.png",
+      "prompt": "Two silhouettes facing each other beneath a glass skybridge as amber headlights sweep through mist"
+    },
+    {
+      "id": "shot-05-twist",
+      "out": "assets/shot-05-twist.png",
+      "prompt": "Dramatic over-the-shoulder reveal of a locked archive vault door slowly parting with golden light spilling out"
+    },
+    {
+      "id": "shot-06-cliffhanger",
+      "out": "assets/shot-06-cliffhanger.png",
+      "prompt": "High-angle vertical parting shot as city dawn breaks through rain clouds, leaving space at bottom for episode caption"
+    }
+  ]
+}

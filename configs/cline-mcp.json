@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "hyperframes-ai-assets": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/hyperframes-ai-assets", "mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "scan_composition_assets",
+        "plan_asset_generation"
+      ]
+    }
+  }
+}

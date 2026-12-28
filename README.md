@@ -1,5 +1,7 @@
 # HyperFrames AI Assets
 
+**English** | [简体中文](./README.zh-CN.md)
+
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/hyperframes-ai-assets/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/hyperframes-ai-assets)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=hyperframes-ai-assets)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-hyperframes-ai-assets-058ca50a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-hyperframes-ai-assets-058ca50a)
@@ -75,18 +77,47 @@ node bin/hyperframes-ai-assets.mjs generate ./demo --dry-run --rewrite-html
 />
 ```
 
+## Ready-to-Run 1-Click Starter Templates (`templates/`)
+
+Copy either production starter composition to preview offline (`--dry-run`) and generate live frontier visuals (`gpt-image-2.6-sunburst` / `nano-banana-3`) once `AINESTRA_API_KEY` is set:
+
+| Template | Aspect | Scenes | Use Case |
+| --- | --- | --- | --- |
+| [`templates/product-launch-reel/`](./templates/product-launch-reel/) | `16:9` | 6 | Editorial SaaS/hardware product launch reel with unified dark studio `stylePrefix` |
+| [`templates/short-drama-vertical-9x16/`](./templates/short-drama-vertical-9x16/) | `9:16` | 6 | Vertical short-drama episode storyboard with locked character & lighting continuity |
+
+```bash
+cp -r templates/product-launch-reel ./my-launch
+node bin/hyperframes-ai-assets.mjs generate ./my-launch --dry-run --rewrite-html
+AINESTRA_API_KEY="<YOUR_API_KEY>" node bin/hyperframes-ai-assets.mjs generate ./my-launch
+```
+
+> Get a unified API key at [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets) · [Public Pricing](https://ainestracloud.com/pricing/?utm_source=github&utm_medium=oss&utm_campaign=hyperframes-ai-assets)
+
 ## MCP Server Configuration (Official MCP Registry & `.mcpb` Bundle)
 
 Published on the **Official MCP Registry** as `io.github.AthrunChen/hyperframes-ai-assets` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=hyperframes-ai-assets)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/hyperframes-ai-assets/releases/latest).
 
-Expose `scan_composition_assets`, `plan_asset_generation`, and `generate_composition_assets` (MCP `2025-03-26` with full tool annotations) to Claude Code, Codex, or Cursor:
+Exposes **3 annotated tools** (`scan_composition_assets`, `plan_asset_generation`, `generate_composition_assets`) and **3 budget-guarded MCP Studio Prompts** (`prompts/list` & `prompts/get` on MCP `2025-03-26`):
+- `product_launch_reel_studio` — 6-scene 16:9 launch reel workflow (`dry_run` -> `plan` -> `X-Max-Cost` budgeted render)
+- `short_drama_storyboard_composition` — 9:16 vertical short-drama storyboard with lockfile delta regeneration
+- `ecommerce_lookbook_grid_video` — 5-scene studio e-commerce lookbook & social ad composition
+
+Copy-paste client configs are bundled in [`configs/`](./configs/):
+- [`configs/claude-desktop.json`](./configs/claude-desktop.json)
+- [`configs/cursor-mcp.json`](./configs/cursor-mcp.json)
+- [`configs/cline-mcp.json`](./configs/cline-mcp.json)
+- [`configs/docker-ghcr-mcp.json`](./configs/docker-ghcr-mcp.json)
 
 ```json
 {
   "mcpServers": {
     "hyperframes-ai-assets": {
       "command": "npx",
-      "args": ["-y", "github:AthrunChen/hyperframes-ai-assets", "mcp"]
+      "args": ["-y", "github:AthrunChen/hyperframes-ai-assets", "mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
     }
   }
 }

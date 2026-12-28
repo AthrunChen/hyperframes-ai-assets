@@ -210,3 +210,67 @@ test('security allowlists reject non-HTTPS base URLs, credentials, and disallowe
     assert.throws(() => validateDownloadUrl(bad), /Refusing asset download/i, bad);
   }
 });
+
+test('MCP prompts/list and prompts/get expose 3 budget-guarded HyperFrames studio workflows', async () => {
+  const init = await handleMcpRequest({ jsonrpc: '2.0', id: 20, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
+  assert.deepEqual(init.result.capabilities.prompts, { listChanged: false });
+
+  const list = await handleMcpRequest({ jsonrpc: '2.0', id: 21, method: 'prompts/list' });
+  assert.equal(list.result.prompts.length, 3);
+  const names = list.result.prompts.map((p) => p.name);
+  assert.deepEqual(names, [
+    'product_launch_reel_studio',
+    'short_drama_storyboard_composition',
+    'ecommerce_lookbook_grid_video'
+  ]);
+
+  const got = await handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 22,
+    method: 'prompts/get',
+    params: {
+      name: 'short_drama_storyboard_composition',
+      arguments: {
+        project_dir: './templates/short-drama-vertical-9x16',
+        episode_premise: 'Midnight rooftop clue hunt',
+        max_cost_usd: '0.95'
+      }
+    }
+  });
+  assert.equal(got.result.messages.length, 1);
+  const text = got.result.messages[0].content.text;
+  assert.ok(text.includes('max_cost_usd: 0.95'));
+  assert.ok(text.includes('utm_campaign=hyperframes-ai-assets'));
+
+  const missing = await handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 23,
+    method: 'prompts/get',
+    params: { name: 'nonexistent_prompt' }
+  });
+  assert.equal(missing.error.code, -32602);
+});
+
+test('bundled 1-click starter templates and MCP client configs validate cleanly offline', async () => {
+  const configFiles = ['claude-desktop.json', 'cursor-mcp.json', 'cline-mcp.json', 'docker-ghcr-mcp.json'];
+  for (const file of configFiles) {
+    const parsed = JSON.parse(fs.readFileSync(path.resolve('configs', file), 'utf8'));
+    assert.ok(parsed.mcpServers['hyperframes-ai-assets'], `${file} missing server entry`);
+  }
+
+  for (const tpl of ['product-launch-reel', 'short-drama-vertical-9x16']) {
+    const tmp = makeTempDir();
+    try {
+      fs.cpSync(path.resolve('templates', tpl), tmp, { recursive: true });
+      const slots = scanProject(tmp);
+      assert.equal(slots.length, 6, `${tpl} should declare 6 scenes`);
+      const plan = buildGenerationPlan(tmp);
+      assert.equal(plan.toGenerate, 6);
+      const dry = await generateProjectAssets(tmp, { dryRun: true, rewriteHtml: true });
+      assert.equal(dry.generated, 6);
+      assert.equal(dry.skipped, 0);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
